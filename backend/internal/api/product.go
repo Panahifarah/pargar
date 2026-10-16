@@ -583,7 +583,7 @@ func (s *Server) handleMeta(w http.ResponseWriter, r *http.Request) {
 }
 
 func appBuild() (version, built string) {
-	version = "0.2.0"
+	version = "0.2.1"
 	built = "dev"
 	info, ok := debug.ReadBuildInfo()
 	if !ok {
@@ -594,7 +594,7 @@ func appBuild() (version, built string) {
 			built = setting.Value[:10]
 		}
 		if setting.Key == "vcs.revision" && len(setting.Value) >= 7 {
-			version = "0.2.0+" + setting.Value[:7]
+			version = "0.2.1+" + setting.Value[:7]
 		}
 	}
 	return version, built
