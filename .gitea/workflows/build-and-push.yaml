@@ -23,7 +23,8 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Gitea runners match on their registered labels (default: linux-amd64)
+    runs-on: linux-amd64
     steps:
       - uses: actions/checkout@v4
 
