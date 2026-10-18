@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
+  Award,
   Flame,
   Heart,
   Loader2,
@@ -64,6 +65,7 @@ export function LearningPanel() {
   const [sort, setSort] = useState<SortKey>("xp");
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [unlocking, setUnlocking] = useState(false);
+  const [issuingCert, setIssuingCert] = useState(false);
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -111,6 +113,19 @@ export function LearningPanel() {
       toast.error(toUserError(e, "باز کردن قفل ممکن نشد"));
     } finally {
       setUnlocking(false);
+    }
+  };
+
+  const issueCertificate = async (id: number) => {
+    setIssuingCert(true);
+    try {
+      await http.post(`/api/admin/users/${id}/certificate/issue`, {});
+      toast.success("گواهینامه با موفقیت صادر شد");
+      await qc.invalidateQueries({ queryKey: ["admin", "learning", "user", id] });
+    } catch (e) {
+      toast.error(toUserError(e, "صدور گواهینامه ممکن نشد"));
+    } finally {
+      setIssuingCert(false);
     }
   };
 
@@ -368,6 +383,25 @@ export function LearningPanel() {
                     </div>
                   ))}
                 </div>
+
+                {detailQ.data.learning.user.progressPct >= 100 && (
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2.5">
+                    <div className="flex items-center gap-2">
+                      <Award className="h-4 w-4 shrink-0 text-primary" />
+                      <p className="text-xs font-bold">دوره تکمیل شده — گواهینامه قابل صدور است</p>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="default"
+                      disabled={issuingCert}
+                      onClick={() => issueCertificate(detailQ.data!.learning.user.id)}
+                      className="gap-1.5"
+                    >
+                      {issuingCert ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Award className="h-3.5 w-3.5" />}
+                      صدور گواهینامه
+                    </Button>
+                  </div>
+                )}
 
                 <section className="space-y-2">
                   <h3 className="text-sm font-black">دروس</h3>
