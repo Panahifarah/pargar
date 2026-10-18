@@ -61,7 +61,7 @@ global:
 # Gitea packages are private: kubelet pulls need secret `gitea-pull`
 # (docker-registry secret for src.panahifar.ir, created in ns pargar).
 imagePullSecrets:
-  - gitea-pull
+  - name: gitea-pull
 ingress:
   enabled: true
   tls:
