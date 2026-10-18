@@ -68,16 +68,19 @@ export function useRealtimeGateway() {
                     toast.dismiss(id);
                     if (n.route) router.push(n.route);
                   }}
-                  className="w-[min(22rem,calc(100vw-1.5rem))] rounded-xl border border-primary/40 bg-gradient-to-br from-primary/25 via-primary/12 to-accent/20 px-3 py-2.5 text-start shadow-[0_16px_40px_-16px_color-mix(in_srgb,var(--color-primary)_75%,transparent)] backdrop-blur-md"
+                  className="flex w-[min(22rem,calc(100vw-1.5rem))] items-stretch overflow-hidden rounded-xl border border-border bg-card text-start shadow-lg"
                 >
-                  <span dir="auto" className="block truncate text-sm font-semibold text-foreground [unicode-bidi:plaintext]">
-                    {title}
-                  </span>
-                  {body ? (
-                    <span dir="auto" className="mt-0.5 block line-clamp-2 text-xs text-foreground/75 [unicode-bidi:plaintext]">
-                      {body}
+                  <span className="w-1 shrink-0 bg-primary" aria-hidden />
+                  <span className="flex min-w-0 flex-col px-3 py-2.5">
+                    <span dir="auto" className="block truncate text-sm font-semibold text-foreground [unicode-bidi:plaintext]">
+                      {title}
                     </span>
-                  ) : null}
+                    {body ? (
+                      <span dir="auto" className="mt-0.5 block line-clamp-2 text-xs text-muted-foreground [unicode-bidi:plaintext]">
+                        {body}
+                      </span>
+                    ) : null}
+                  </span>
                 </button>
               ),
               { duration: 5000 },
