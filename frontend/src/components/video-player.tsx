@@ -125,6 +125,8 @@ export function VideoPlayer({
   const [seekIndicator, setSeekIndicator] = useState<"back" | null>(null);
 
   const hideTimer = useRef<number | null>(null);
+  const settingsPanelRef = useRef<HTMLDivElement>(null);
+  const settingsBtnRef = useRef<HTMLButtonElement>(null);
 
   // ── Utilities ───────────────────────────────────────────────────────────────
   const warnSeekBlocked = useCallback(() => {
@@ -161,7 +163,6 @@ export function VideoPlayer({
 
   const poke = useCallback(() => {
     setUiIdle(false);
-    setSettingsOpen(false);
     if (hideTimer.current) window.clearTimeout(hideTimer.current);
     const v = videoRef.current;
     if (v && !v.paused && !v.ended) {
@@ -201,6 +202,12 @@ export function VideoPlayer({
     const v = videoRef.current;
     if (v) v.playbackRate = s;
   }, []);
+
+  const cycleSpeed = useCallback(() => {
+    const idx = ALLOWED_SPEEDS.indexOf(userSpeedRef.current);
+    const next = ALLOWED_SPEEDS[(idx + 1) % ALLOWED_SPEEDS.length];
+    changeSpeed(next);
+  }, [changeSpeed]);
 
   const toggleAmbient = useCallback(() => {
     setAmbientMode((prev) => {
@@ -485,6 +492,19 @@ export function VideoPlayer({
     return () => window.removeEventListener("keydown", onKey);
   }, [toggle, skipBack, warnSeekBlocked, poke, toggleFullscreen]);
 
+  // ── Settings click-outside close ────────────────────────────────────────────
+  useEffect(() => {
+    if (!settingsOpen) return;
+    const onMouseDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (settingsPanelRef.current?.contains(target)) return;
+      if (settingsBtnRef.current?.contains(target)) return;
+      setSettingsOpen(false);
+    };
+    document.addEventListener("mousedown", onMouseDown);
+    return () => document.removeEventListener("mousedown", onMouseDown);
+  }, [settingsOpen]);
+
   // ── Cleanup timers ──────────────────────────────────────────────────────────
   useEffect(() => {
     return () => {
@@ -588,13 +608,21 @@ export function VideoPlayer({
   const VolumeIcon = muted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
 
   return (
-    <div className={cn("space-y-4", theaterMode && "max-w-none")}>
+    <div
+      className={cn(
+        "space-y-4",
+        // Theater mode: break out of the page's max-w container with a full-bleed trick
+        theaterMode && "relative left-1/2 right-1/2 -mx-[50vw] w-screen",
+      )}
+    >
       {/* ── Player container ─── */}
       <div
         ref={containerRef}
         className={cn(
-          "group relative overflow-hidden rounded-xl border border-border bg-black shadow-soft",
-          theaterMode && "rounded-none border-x-0",
+          "group relative overflow-hidden bg-black shadow-soft",
+          theaterMode
+            ? "rounded-none border-y border-border"
+            : "rounded-xl border border-border",
         )}
         onMouseMove={poke}
         onPointerDown={handlePointerDown}
@@ -777,8 +805,13 @@ export function VideoPlayer({
               <input type="range" min={0} max={1} step={0.05} value={muted ? 0 : volume} onChange={(e) => { const v = parseFloat(e.target.value); setVolume(v); if (v > 0 && muted) setMuted(false); }} className="h-1 w-16 cursor-pointer accent-white opacity-80 hover:opacity-100" aria-label="میزان صدا" />
             </div>
 
-            {/* Speed pill */}
-            <button type="button" onClick={() => setSettingsOpen((o) => !o)} className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-2 text-xs font-bold text-white transition hover:bg-white/20 min-h-[44px]" title="تنظیمات">
+            {/* Speed pill — click cycles through speeds */}
+            <button
+              type="button"
+              onClick={cycleSpeed}
+              title={`سرعت پخش: ${speed}× — کلیک برای تغییر`}
+              className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-2 text-xs font-bold text-white transition hover:bg-white/20 min-h-[44px]"
+            >
               <Gauge className="h-4 w-4" />
               <span>{speed}×</span>
             </button>
@@ -789,9 +822,16 @@ export function VideoPlayer({
             {/* Watched pct */}
             <span className="hidden text-xs text-white/70 sm:inline">{Math.round(watchedPct)}٪</span>
 
-            {/* Settings gear */}
-            <button type="button" onClick={() => setSettingsOpen((o) => !o)} className="rounded-full bg-white/10 p-2.5 text-white transition hover:bg-white/20 min-w-[44px] min-h-[44px] flex items-center justify-center" title="تنظیمات (settings)">
-              <Settings className={cn("h-5 w-5 transition-transform", settingsOpen && "rotate-45")} />
+            {/* Settings gear — opens ambient / global settings only */}
+            <button
+              ref={settingsBtnRef}
+              type="button"
+              onClick={() => setSettingsOpen((o) => !o)}
+              className="rounded-full bg-white/10 p-2.5 text-white transition hover:bg-white/20 min-w-[44px] min-h-[44px] flex items-center justify-center"
+              title="تنظیمات پخش"
+              aria-expanded={settingsOpen}
+            >
+              <Settings className={cn("h-5 w-5 transition-transform duration-200", settingsOpen && "rotate-45")} />
             </button>
 
             {/* Theater mode */}
@@ -806,27 +846,31 @@ export function VideoPlayer({
           </div>
         </div>
 
-        {/* Settings flyout */}
+        {/* Settings flyout — anchored above the controls bar, closes only on outside click */}
         <AnimatePresence>
           {settingsOpen && (
             <motion.div
+              ref={settingsPanelRef}
               key="settings"
-              initial={{ opacity: 0, y: 8, scale: 0.96 }}
+              initial={{ opacity: 0, y: 6, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 8, scale: 0.96 }}
-              transition={{ duration: 0.15 }}
-              className="absolute bottom-[5.5rem] end-3 z-30 min-w-[180px] rounded-xl border border-white/10 bg-black/90 p-2 text-sm text-white backdrop-blur-md"
+              exit={{ opacity: 0, y: 6, scale: 0.97 }}
+              transition={{ duration: 0.13 }}
+              className="absolute bottom-[4.5rem] end-3 z-40 min-w-[200px] rounded-xl border border-white/10 bg-neutral-900/95 p-2 text-sm text-white shadow-xl backdrop-blur-md"
+              onPointerDown={(e) => e.stopPropagation()}
             >
-              {/* Playback speed */}
-              <p className="mb-1 px-2 text-[11px] font-bold uppercase tracking-widest text-white/50">سرعت پخش</p>
-              <div className="mb-3 flex flex-wrap gap-1">
+              <p className="mb-1.5 px-2 text-[10px] font-bold uppercase tracking-widest text-white/40">تنظیمات پخش</p>
+
+              {/* Speed picker (full grid) */}
+              <p className="mb-1 px-2 text-[11px] font-semibold text-white/60">سرعت</p>
+              <div className="mb-2 grid grid-cols-3 gap-1">
                 {ALLOWED_SPEEDS.map((s) => (
                   <button
                     key={s}
                     type="button"
-                    onClick={() => changeSpeed(s)}
+                    onClick={() => { changeSpeed(s); setSettingsOpen(false); }}
                     className={cn(
-                      "rounded-lg px-3 py-1.5 text-xs font-bold transition-colors min-h-[36px]",
+                      "rounded-lg py-1.5 text-xs font-bold transition-colors",
                       speed === s
                         ? "bg-primary text-primary-foreground"
                         : "bg-white/10 hover:bg-white/20",
@@ -836,17 +880,20 @@ export function VideoPlayer({
                   </button>
                 ))}
               </div>
+
+              <div className="my-1.5 border-t border-white/10" />
+
               {/* Ambient toggle */}
               <button
                 type="button"
                 onClick={toggleAmbient}
                 className={cn(
-                  "flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs font-bold transition-colors min-h-[40px]",
+                  "flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs font-bold transition-colors",
                   ambientMode ? "bg-primary/20 text-primary" : "hover:bg-white/10",
                 )}
               >
-                <Zap className="h-4 w-4" />
-                حالت محیطی (Ambient)
+                <Zap className="h-4 w-4 shrink-0" />
+                <span>حالت محیطی</span>
                 <span className={cn("ms-auto text-[10px]", ambientMode ? "text-primary" : "text-white/40")}>
                   {ambientMode ? "فعال" : "غیرفعال"}
                 </span>
@@ -873,7 +920,10 @@ export function VideoPlayer({
       </div>
 
       {/* ── Progress strip below player ─── */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
+      <div className={cn(
+        "flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-4",
+        theaterMode && "mx-auto max-w-5xl px-6",
+      )}>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium">پیشرفت تماشای تاییدشده</p>
           <p className="text-xs text-muted-foreground">
