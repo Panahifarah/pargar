@@ -41,7 +41,7 @@ frontend:
   image:
     pullPolicy: IfNotPresent
     repository: pargar-frontend
-    tag: 0.3.8
+    tag: 0.3.9
   podDisruptionBudget:
     enabled: false
   replicaCount: 2
