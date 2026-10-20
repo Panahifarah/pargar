@@ -19,9 +19,9 @@ import {
 } from "lucide-react";
 import { http, toUserError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
   DialogContent,
@@ -158,231 +158,217 @@ export function AnnouncePanel() {
 
   return (
     <>
-      <div className="flex flex-col gap-6">
-      <div data-announce-compose className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <Card>
-          <CardHeader className="space-y-1">
-            <CardTitle className="text-base">نگارش اعلان</CardTitle>
-            <p className="text-xs text-muted-foreground">
-              به همه هنرجویان فعال می‌رسد و در مرکز اعلان‌ها دیده می‌شود.
-            </p>
-          </CardHeader>
-          <CardContent className="space-y-5">
-            <div className="space-y-2">
-              <Label className="text-sm font-bold">عنوان</Label>
-              <Input
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="مثلاً جلسه زنده هفته ۴ · پنجشنبه ۲۰:۰۰"
-                className={cn("h-11 rounded-2xl", !titleOk && title.length > 0 && "border-destructive")}
-                autoFocus
-              />
-            </div>
+      {/* Composer + Live Preview */}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        {/* Form */}
+        <div className="space-y-5">
+          <div className="space-y-2">
+            <Label className="text-sm font-bold">عنوان</Label>
+            <Input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="مثلاً جلسه زنده هفته ۴ · پنجشنبه ۲۰:۰۰"
+              className={cn("h-11 rounded-2xl", !titleOk && title.length > 0 && "border-destructive")}
+              autoFocus
+            />
+          </div>
 
-            <div className="space-y-2">
-              <div className="flex h-5 items-center justify-between gap-3">
-                <Label className="text-sm font-bold">پیام</Label>
-                <span className="text-[11px] tabular-nums text-muted-foreground">{body.length}/۴۰۰۰</span>
-              </div>
-              <textarea
-                value={body}
-                onChange={(e) => setBody(e.target.value.slice(0, 4000))}
-                rows={5}
-                maxLength={4000}
-                className={cn(
-                  "w-full resize-y rounded-xl border bg-background px-4 py-3 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-primary",
-                  !bodyOk && body.length > 0 ? "border-destructive/50" : "border-input"
-                )}
-                placeholder="یک جملهٔ واضح و کوتاه — لینک یا زمان را حتماً بگویید…"
-              />
-              {body.trim().length > 0 && body.trim().length < 8 && (
-                <p className="text-xs font-bold text-destructive">پیام حداقل چند کلمه باشد.</p>
-              )}
+          <div className="space-y-2">
+            <div className="flex h-5 items-center justify-between gap-3">
+              <Label className="text-sm font-bold">پیام</Label>
+              <span className="text-[11px] tabular-nums text-muted-foreground">{body.length}/۴۰۰۰</span>
             </div>
+            <Textarea
+              value={body}
+              onChange={(e) => setBody(e.target.value.slice(0, 4000))}
+              rows={5}
+              maxLength={4000}
+              className={cn("resize-y", !bodyOk && body.length > 0 ? "border-destructive/50" : "")}
+              placeholder="یک جملهٔ واضح و کوتاه — لینک یا زمان را حتماً بگویید…"
+            />
+            {body.trim().length > 0 && body.trim().length < 8 && (
+              <p className="text-xs font-bold text-destructive">پیام حداقل چند کلمه باشد.</p>
+            )}
+          </div>
 
-            <div className="space-y-2">
-              <Label className="text-sm font-bold">دسته</Label>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {CATEGORIES.map((c) => {
-                  const active = category === c.id;
-                  const Icon = c.icon;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => setCategory(c.id)}
-                      className={cn(
-                        "grid h-[4.25rem] grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-3 rounded-xl border px-3 text-right transition-colors",
-                        active ? "border-primary bg-primary/10" : "border-border hover:border-primary/40"
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "grid h-9 w-9 place-items-center rounded-xl",
-                          active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-                        )}
-                      >
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm font-extrabold">{c.label}</span>
-                        <span className="block truncate text-[11px] text-muted-foreground">{c.hint}</span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label className="flex h-5 items-center gap-1.5 text-sm font-bold">
-                <Route className="h-3.5 w-3.5" /> با زدن اعلان این صفحه باز می‌شود
-              </Label>
-              <p className="text-[11px] text-muted-foreground">خالی بگذارید تا اعلان فقط خوانده شود و صفحه‌ای باز نکند.</p>
-              <div className="flex flex-wrap gap-2">
-                {ROUTES.map((r) => (
+          <div className="space-y-2">
+            <Label className="text-sm font-bold">دسته</Label>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {CATEGORIES.map((c) => {
+                const active = category === c.id;
+                const Icon = c.icon;
+                return (
                   <button
-                    key={r.path}
+                    key={c.id}
                     type="button"
-                    onClick={() => setRoute(r.path)}
+                    onClick={() => setCategory(c.id)}
                     className={cn(
-                      "inline-flex h-8 items-center rounded-full border px-3 text-xs font-bold transition-colors",
-                      route === r.path
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border hover:border-primary/40"
+                      "grid h-[4.25rem] grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-3 rounded-xl border px-3 text-right transition-colors",
+                      active ? "border-primary bg-primary/10" : "border-border hover:border-primary/40"
                     )}
                   >
-                    {r.label}
+                    <span
+                      className={cn(
+                        "grid h-9 w-9 place-items-center rounded-xl",
+                        active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                      )}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-extrabold">{c.label}</span>
+                      <span className="block truncate text-[11px] text-muted-foreground">{c.hint}</span>
+                    </span>
                   </button>
-                ))}
-              </div>
-              <Input
-                value={route}
-                onChange={(e) => setRoute(e.target.value)}
-                dir="ltr"
-                className="h-10 rounded-2xl font-mono text-xs"
-                placeholder="خالی مجاز است"
-              />
-              <label className="flex items-center gap-2 text-sm font-bold">
-                <input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} />
-                سنجاق روی درخت مهارت
-              </label>
+                );
+              })}
             </div>
+          </div>
 
-            <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
+          <div className="space-y-2">
+            <Label className="flex h-5 items-center gap-1.5 text-sm font-bold">
+              <Route className="h-3.5 w-3.5" /> صفحه‌ای که با کلیک باز می‌شود
+            </Label>
+            <p className="text-[11px] text-muted-foreground">خالی بگذارید تا اعلان فقط خوانده شود.</p>
+            <div className="flex flex-wrap gap-2">
+              {ROUTES.map((r) => (
+                <button
+                  key={r.path}
+                  type="button"
+                  onClick={() => setRoute(r.path)}
+                  className={cn(
+                    "inline-flex h-8 items-center rounded-full border px-3 text-xs font-bold transition-colors",
+                    route === r.path
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border hover:border-primary/40"
+                  )}
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+            <Input
+              value={route}
+              onChange={(e) => setRoute(e.target.value)}
+              dir="ltr"
+              className="h-10 rounded-2xl font-mono text-xs"
+              placeholder="خالی مجاز است"
+            />
+            <label className="flex items-center gap-2 text-sm font-bold">
+              <input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} />
+              سنجاق روی درخت مهارت
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
+            <Button
+              size="lg"
+              className="h-11 gap-2"
+              disabled={!valid}
+              onClick={() => setConfirmOpen(true)}
+            >
+              <Eye className="h-4 w-4" />
+              {editingId ? "پیش‌نمایش و ذخیره" : "پیش‌نمایش و ارسال"}
+            </Button>
+            {editingId && (
               <Button
                 size="lg"
-                className="h-11 gap-2"
-                disabled={!valid}
-                onClick={() => setConfirmOpen(true)}
+                variant="outline"
+                onClick={() => { setEditingId(null); setTitle(""); setBody(""); setPinned(false); }}
               >
-                <Eye className="h-4 w-4" />
-                پیش‌نمایش و ارسال
+                انصراف از ویرایش
               </Button>
-              {!valid && (
-                <p className="text-xs text-muted-foreground">عنوان و پیام را کامل کنید تا ادامه فعال شود.</p>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+            )}
+            {!valid && (
+              <p className="text-xs text-muted-foreground">عنوان و پیام را کامل کنید تا ادامه فعال شود.</p>
+            )}
+          </div>
+        </div>
 
-        <div className="space-y-4">
-          <Card className="border bg-muted/20">
-            <CardHeader className="space-y-1 pb-3">
-              <CardTitle className="flex h-6 items-center gap-2 text-sm">
-                <Eye className="h-3.5 w-3.5" /> پیش‌نمایش زنده
-              </CardTitle>
-              <p className="text-[11px] text-muted-foreground">هم‌زمان با تایپ به‌روز می‌شود.</p>
-            </CardHeader>
-            <CardContent>
-              <PreviewCard title={title} body={body} category={category} route={route} />
-            </CardContent>
-          </Card>
+        {/* Sidebar: live preview + last sent */}
+        <div className="space-y-4 lg:sticky lg:top-24">
+          <div className="space-y-1.5">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
+              <Eye className="h-3.5 w-3.5" /> پیش‌نمایش زنده
+            </p>
+            <PreviewCard title={title} body={body} category={category} route={route} />
+          </div>
 
           {lastSent && (
-            <Card className="border border-success/40 bg-success/5">
-              <CardContent className="space-y-1 pt-5 text-sm">
-                <p className="font-bold text-success">آخرین ارسال موفق</p>
-                <p className="truncate font-extrabold">{lastSent.title}</p>
-                <p className="text-xs text-muted-foreground">{lastSent.recipients} گیرنده</p>
-              </CardContent>
-            </Card>
+            <div className="rounded-xl border border-success/40 bg-success/5 px-4 py-3 text-sm">
+              <p className="font-bold text-success">آخرین ارسال موفق</p>
+              <p className="mt-0.5 truncate font-extrabold">{lastSent.title}</p>
+              <p className="text-xs text-muted-foreground">{lastSent.recipients} گیرنده</p>
+            </div>
           )}
         </div>
       </div>
 
-      <Card data-announce-list className="rounded-2xl border border-border">
-        <CardHeader>
-          <CardTitle className="text-base">اطلاعیه‌های ثبت‌شده</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {(listQ.data?.announcements ?? []).length > 0 ? (
-            <ul className="flex list-none flex-col gap-3 p-0">
-              {(listQ.data?.announcements ?? []).map((a) => {
-                const cat = CATEGORIES.find((c) => c.id === a.category);
-                const excerpt = announcementExcerpt(a.body);
-                return (
-                  <li key={a.id} className="rounded-2xl border border-border bg-background p-4">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0 flex-1 space-y-2">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <p className="min-w-0 text-sm font-bold leading-snug">{a.title}</p>
-                          <Badge variant="secondary" className="text-[10px]">
-                            {cat?.label ?? a.category}
-                          </Badge>
-                          {a.pinned ? (
-                            <Badge variant="gold" className="text-[10px]">
-                              سنجاق
-                            </Badge>
-                          ) : null}
-                        </div>
-                        {excerpt ? (
-                          <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{excerpt}</p>
-                        ) : null}
-                      </div>
-                      <div className="flex shrink-0 items-center gap-2">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            setEditingId(a.id);
-                            setTitle(a.title);
-                            setBody(a.body);
-                            setCategory(a.category);
-                            setRoute(a.route);
-                            setPinned(a.pinned);
-                          }}
-                        >
-                          ویرایش
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          aria-label="حذف"
-                          onClick={() => {
-                            void http
-                              .del(`/api/admin/announcements/${a.id}`)
-                              .then(() => qc.invalidateQueries({ queryKey: ["admin-announcements"] }))
-                              .catch((e) => toast.error(toUserError(e, "حذف ممکن نشد")));
-                          }}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
+      {/* History */}
+      <div className="mt-8 space-y-3 border-t border-border/70 pt-6">
+        <h3 className="text-sm font-black text-muted-foreground">اطلاعیه‌های ثبت‌شده</h3>
+        {(listQ.data?.announcements ?? []).length > 0 ? (
+          <ul className="flex list-none flex-col gap-2.5 p-0">
+            {(listQ.data?.announcements ?? []).map((a) => {
+              const cat = CATEGORIES.find((c) => c.id === a.category);
+              const excerpt = announcementExcerpt(a.body);
+              return (
+                <li key={a.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-background p-4 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="min-w-0 text-sm font-bold leading-snug">{a.title}</p>
+                      <Badge variant="secondary" className="text-[10px]">
+                        {cat?.label ?? a.category}
+                      </Badge>
+                      {a.pinned && (
+                        <Badge variant="gold" className="text-[10px]">سنجاق</Badge>
+                      )}
                     </div>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : !listQ.isPending ? (
-            <p className="rounded-2xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
-              هنوز اطلاعیه‌ای ثبت نشده است.
-            </p>
-          ) : null}
-        </CardContent>
-      </Card>
+                    {excerpt && (
+                      <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{excerpt}</p>
+                    )}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setEditingId(a.id);
+                        setTitle(a.title);
+                        setBody(a.body);
+                        setCategory(a.category);
+                        setRoute(a.route);
+                        setPinned(a.pinned);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                    >
+                      ویرایش
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      aria-label="حذف"
+                      onClick={() => {
+                        void http
+                          .del(`/api/admin/announcements/${a.id}`)
+                          .then(() => qc.invalidateQueries({ queryKey: ["admin-announcements"] }))
+                          .catch((e) => toast.error(toUserError(e, "حذف ممکن نشد")));
+                      }}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        ) : !listQ.isPending ? (
+          <p className="rounded-2xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
+            هنوز اطلاعیه‌ای ثبت نشده است.
+          </p>
+        ) : null}
       </div>
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
