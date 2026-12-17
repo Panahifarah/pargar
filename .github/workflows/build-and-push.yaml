@@ -1,0 +1,89 @@
+name: build-and-push
+
+# On a version tag push (v*), build both images and publish them to the GitHub
+# container registry (ghcr.io). No extra secret is needed: the job token can
+# push packages. Run it by hand on an existing tag to rebuild that version.
+#
+# deploy/helm/pargar still points at the previous registry. Change its
+# imageRegistry (and the pull secret) once the images exist on ghcr.io.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing version tag to build, e.g. v0.4.0"
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: build-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [backend, frontend]
+    steps:
+      - name: Image name and version
+        id: meta
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+          OWNER: ${{ github.repository_owner }}
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]; then
+            echo "::error::'$TAG' is not a version tag"
+            exit 1
+          fi
+          image="$REGISTRY/${OWNER,,}/pargar-$COMPONENT"
+          {
+            echo "tag=$TAG"
+            echo "tags<<EOF"
+            echo "$image:${TAG#v}"
+            # Only a new tag push moves "latest"; rebuilding an old version does not.
+            if [ "$GITHUB_EVENT_NAME" = push ]; then echo "$image:latest"; fi
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ steps.meta.outputs.tag }}
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build and push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ./${{ matrix.component }}
+          push: true
+          # Empty = same-origin API/WS through the Traefik reverse proxy (the
+          # production topology). Override via repository variables if needed.
+          build-args: |
+            ${{ matrix.component == 'frontend' && format('NEXT_PUBLIC_API_URL={0}', vars.NEXT_PUBLIC_API_URL) || '' }}
+            ${{ matrix.component == 'frontend' && format('NEXT_PUBLIC_WS_URL={0}', vars.NEXT_PUBLIC_WS_URL) || '' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha,scope=${{ matrix.component }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.component }}
