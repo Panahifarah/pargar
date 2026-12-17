@@ -10,7 +10,8 @@ RUN CGO_ENABLED=0 GOOS=linux go build -o /out/pargar ./cmd/server
 
 FROM alpine:3.22
 
-RUN adduser -D -H -u 10001 app
+# The base image can lag behind the security fixes of its packages.
+RUN apk upgrade --no-cache && adduser -D -H -u 10001 app
 
 WORKDIR /app
 
