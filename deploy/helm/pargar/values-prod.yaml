@@ -3,27 +3,27 @@
 #     -f deploy/helm/pargar/values-prod.yaml
 #
 # Prerequisites:
-#   - images pushed to src.panahifar.ir/ahp/{pargar-backend,pargar-frontend}:<tag>
-#     (by .gitea/workflows/build-and-push.yaml on a v* tag push)
+#   - images pushed to ghcr.io/panahifarah/{pargar-backend,pargar-frontend}:<tag>
+#     (by .github/workflows/build-and-push.yaml on a v* tag push)
 #   - Secret pargar-app (jwt-secret, admin-password, metrics-token, database-url, redis-url,
 #     storage-access-key, storage-secret-key)
 #   - cert-manager ClusterIssuer letsencrypt-prod
-#   - imagePullSecrets if the Gitea package registry visibility is private
+#   - imagePullSecrets (`ghcr-pull`) if the ghcr.io packages are private
 
 global:
   domain: app.example.com
   publicUrl: https://app.example.com
   frontendOrigins: "https://app.example.com"
-  imageRegistry: src.panahifar.ir/ahp
+  imageRegistry: ghcr.io/panahifarah
 
 imagePullSecrets:
-  - name: gitea-pull
+  - name: ghcr-pull
 
 backend:
   replicaCount: 2
   image:
     repository: pargar-backend
-    tag: "0.2.1"
+    tag: "0.4.0"
     pullPolicy: IfNotPresent
   existingSecret: pargar-app
   env:
@@ -50,7 +50,7 @@ frontend:
   replicaCount: 2
   image:
     repository: pargar-frontend
-    tag: "0.2.1"
+    tag: "0.4.0"
     pullPolicy: IfNotPresent
   resources:
     requests:

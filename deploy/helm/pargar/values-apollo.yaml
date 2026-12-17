@@ -55,13 +55,13 @@ frontend:
 global:
   domain: pargar.panahifar.ir
   frontendOrigins: https://pargar.panahifar.ir
-  # Images published by .gitea/workflows/build-and-push.yaml on tag push.
-  imageRegistry: src.panahifar.ir/ahp
+  # Images published by .github/workflows/build-and-push.yaml on tag push.
+  imageRegistry: ghcr.io/panahifarah
   publicUrl: https://pargar.panahifar.ir
-# Gitea packages are private: kubelet pulls need secret `gitea-pull`
-# (docker-registry secret for src.panahifar.ir, created in ns pargar).
+# Only needed while the ghcr.io packages are private: docker-registry secret
+# `ghcr-pull` for ghcr.io in ns pargar. Public packages pull without it.
 imagePullSecrets:
-  - name: gitea-pull
+  - name: ghcr-pull
 ingress:
   enabled: true
   tls:

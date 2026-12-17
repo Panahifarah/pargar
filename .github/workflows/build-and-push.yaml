@@ -4,8 +4,7 @@ name: build-and-push
 # container registry (ghcr.io). No extra secret is needed: the job token can
 # push packages. Run it by hand on an existing tag to rebuild that version.
 #
-# deploy/helm/pargar still points at the previous registry. Change its
-# imageRegistry (and the pull secret) once the images exist on ghcr.io.
+# deploy/helm/pargar pulls these images (global.imageRegistry).
 
 on:
   push:
