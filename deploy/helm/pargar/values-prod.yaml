@@ -23,7 +23,7 @@ backend:
   replicaCount: 2
   image:
     repository: pargar-backend
-    tag: "0.4.0"
+    tag: "0.4.1"
     pullPolicy: IfNotPresent
   existingSecret: pargar-app
   env:
@@ -50,7 +50,7 @@ frontend:
   replicaCount: 2
   image:
     repository: pargar-frontend
-    tag: "0.4.0"
+    tag: "0.4.1"
     pullPolicy: IfNotPresent
   resources:
     requests:
