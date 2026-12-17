@@ -38,6 +38,13 @@ const PROTECTED_PREFIXES = [
   "/settings",
 ];
 
+/** Standalone pages rendered without navbar, footer, or auth boot skeleton. */
+const BARE_ROUTES = ["/announcement"];
+
+function isBare(p: string) {
+  return BARE_ROUTES.includes(p);
+}
+
 function needsAuth(p: string) {
   if (isPublic(p)) return false;
   return PROTECTED_PREFIXES.some((prefix) => p === prefix || p.startsWith(prefix + "/"));
@@ -98,6 +105,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       router.replace("/lockout");
     }
   }, [ready, user, requiresAuth, pathname, router]);
+
+  if (isBare(pathname)) return <>{children}</>;
 
   if (!ready) {
     return (

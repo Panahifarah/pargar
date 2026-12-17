@@ -46,3 +46,8 @@ frontend/tsconfig.tsbuildinfo
 frontend/.env*.local
 # Vendored at build from emoji-datasource-apple (~27MB)
 frontend/public/emoji/
+frontend/playwright-report/
+frontend/test-results/
+
+# Announcement page build output
+end/pargar.tar

@@ -1,0 +1,228 @@
+/* Vazirmatn FD — Persian UI face (Latin digits render as Persian glyphs). */
+@font-face {
+  font-family: "Vazirmatn FD";
+  src: url("./fonts/Vazirmatn-FD-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn FD";
+  src: url("./fonts/Vazirmatn-FD-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vazirmatn FD";
+  src: url("./fonts/Vazirmatn-FD-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+/* Plain Vazirmatn — Latin text and handles keep Latin shapes. */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("./fonts/Vazirmatn-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Pargar dark palette */
+:root {
+  --background: #12111d;
+  --foreground: #ecebf6;
+  --card: #191830;
+  --muted-foreground: #a7a8c9;
+  --primary: #9189fb;
+  --border: #353360;
+  --font-sans: "Vazirmatn FD", Tahoma, "Segoe UI", Arial, sans-serif;
+  --font-latin: "Vazirmatn", "Vazirmatn FD", Tahoma, "Segoe UI", Arial, sans-serif;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.latin {
+  font-family: var(--font-latin);
+}
+
+/* ---------- page ---------- */
+.page {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-block-size: 100dvh;
+  padding-block: 3rem;
+  padding-inline: 1rem;
+  overflow-x: hidden;
+}
+
+.page__grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--muted-foreground) 16%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+  opacity: 0.4;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, black, transparent 75%);
+}
+
+/* ---------- message ---------- */
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  inline-size: 100%;
+  max-inline-size: 41rem;
+}
+
+.message__avatar {
+  flex-shrink: 0;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  margin-block-start: 0.125rem;
+  border-radius: 999px;
+  object-fit: cover;
+  background: var(--card);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--border) 80%, transparent);
+  user-select: none;
+}
+
+.bubble {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 1rem 1.25rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: 20px;
+  border-start-start-radius: 6px;
+  background: var(--card);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.4),
+    0 22px 48px -22px rgba(0, 0, 0, 0.55);
+}
+
+.bubble__header {
+  margin-block-end: 0.75rem;
+}
+
+.bubble__sender {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.verified {
+  inline-size: 1.05em;
+  block-size: 1.05em;
+  flex-shrink: 0;
+}
+
+.bubble__footer {
+  margin-block-start: 1.25rem;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.bubble__body {
+  font-size: 0.95rem;
+  line-height: 2.05;
+}
+
+.bubble__body p {
+  margin: 0;
+  text-align: start;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+.bubble__body p + p {
+  margin-block-start: 1.05em;
+}
+
+.hashtag {
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.latin--phrase {
+  white-space: nowrap;
+}
+
+/* ---------- larger screens ---------- */
+@media (min-width: 640px) {
+  .page {
+    padding-block: 4rem;
+    padding-inline: 1.5rem;
+  }
+  .message {
+    gap: 0.875rem;
+  }
+  .message__avatar {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+  }
+  .bubble__footer {
+    margin-block-start: 1.5rem;
+  }
+  .bubble {
+    padding: 1.25rem 2rem 1.75rem;
+  }
+  .bubble__header {
+    margin-block-end: 1rem;
+  }
+  .bubble__body {
+    font-size: 1.0625rem;
+    line-height: 2.1;
+  }
+}
+
+/* ---------- entrance (motion-safe only) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .message {
+    animation: message-in 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
